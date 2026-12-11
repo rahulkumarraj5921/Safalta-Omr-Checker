@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMR Studio Pro — Safalta Express OMR Sheet Checker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <!-- Top Header -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-blue-800 text-white flex items-center justify-center font-bold text-sm tracking-tight">OMR</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">OMR Studio Pro</h1>
+          <p class="text-[11px] text-slate-500">1-Click Auto-Rotate &amp; High-Accuracy OMR Checker</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg overflow-x-auto">
+        <button type="button" id="tab-scanner" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-md bg-blue-800 text-white">Scanner</button>
+        <button type="button" id="tab-key" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:bg-slate-100">Answer Key</button>
+        <button type="button" id="tab-generator" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:bg-slate-100">Print OMR</button>
+        <button type="button" id="tab-results" class="px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md text-slate-600 hover:bg-slate-100">Batch Results</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+    <!-- TAB 1: SCANNER -->
+    <section id="panel-scanner" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 flex flex-col gap-3.5">
+        <!-- Toolbar -->
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold cursor-pointer">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>Upload / Camera OMR</span>
+              <input id="omrFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <button type="button" id="btnTestSample" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              <i data-lucide="sparkles" class="w-4 h-4 text-blue-700"></i>
+              <span>Test Sample Sheet</span>
+            </button>
+            <button type="button" id="btnRotateLeft" title="Rotate 90° Left" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>90°</span>
+            </button>
+            <button type="button" id="btnRotateRight" title="Rotate 90° Right" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+              <span>90°</span>
+            </button>
+            <button type="button" id="btnAutoDetect" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              <i data-lucide="crosshair" class="w-4 h-4"></i>
+              <span>Auto-Align</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnScanNow" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+              <i data-lucide="scan-line" class="w-4 h-4"></i>
+              <span>Scan &amp; Evaluate</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Photo Diagnostics Banner -->
+        <div id="diagnosticsBar" class="hidden flex flex-wrap items-center gap-2 text-[11px] font-medium px-1"></div>
+
+        <!-- Student Metadata + View Mode -->
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input id="inputStudentName" type="text" placeholder="Student Name" class="px-3 py-1.5 text-xs border border-slate-300 rounded-md w-40 sm:w-48 focus:outline-none focus:border-blue-700" />
+            <input id="inputRollNo" type="text" placeholder="Roll No." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md w-24 sm:w-28 mono focus:outline-none focus:border-blue-700" />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnViewSource" class="px-3 py-1.5 text-xs font-semibold rounded bg-blue-800 text-white">1. Align Border</button>
+            <button type="button" id="btnViewRectified" class="px-3 py-1.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 hover:bg-slate-200">2. Verified Sheet</button>
+          </div>
+        </div>
+
+        <!-- Interactive Canvas Stage -->
+        <div class="canvas-stage">
+          <canvas id="omrCanvas"></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+          <span>Auto-Check is ON: Uploading a photo automatically rotates, aligns tilted corners, and calculates marks.</span>
+          <span class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> Correct</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span> Wrong</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span> Review</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Score Summary & Review Queue -->
+      <div class="lg:col-span-4 flex flex-col gap-4">
+        <div class="bg-white border border-slate-200 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-900">Evaluation Summary</h2>
+            <button type="button" id="btnSaveResult" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Save to Results</span>
+            </button>
+          </div>
+          <div id="scanSummaryBox"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-4 flex-1 flex flex-col min-h-[340px] max-h-[540px]">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-sm font-bold text-slate-900">Question Verification</h2>
+            <div class="flex items-center gap-1">
+              <button type="button" data-filter="all" class="filter-pill px-2.5 py-1 text-[11px] font-semibold rounded bg-blue-800 text-white">All</button>
+              <button type="button" data-filter="flagged" class="filter-pill px-2.5 py-1 text-[11px] font-medium rounded bg-slate-100 text-slate-600 hover:bg-slate-200">Review</button>
+              <button type="button" data-filter="wrong" class="filter-pill px-2.5 py-1 text-[11px] font-medium rounded bg-slate-100 text-slate-600 hover:bg-slate-200">Wrong</button>
+              <button type="button" data-filter="blank" class="filter-pill px-2.5 py-1 text-[11px] font-medium rounded bg-slate-100 text-slate-600 hover:bg-slate-200">Blank</button>
+            </div>
+          </div>
+          <div id="questionReviewList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANSWER KEY & EXAM CONFIG -->
+    <section id="panel-key" class="hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <h2 class="text-base font-bold text-slate-900 mb-3">Sheet Template &amp; Accuracy Settings</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div class="col-span-2 sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">OMR Sheet Template</label>
+            <select id="cfgTemplateMode" class="w-full px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-md bg-white">
+              <option value="safalta50">Safalta Express 50-Q (4 Cols)</option>
+              <option value="custom">Custom Universal Grid</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Questions</label>
+            <input id="cfgTotalQuestions" type="number" min="5" max="200" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md mono disabled:bg-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Columns</label>
+            <select id="cfgColumns" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white disabled:bg-slate-100">
+              <option value="1">1 Col</option>
+              <option value="2">2 Cols</option>
+              <option value="3">3 Cols</option>
+              <option value="4">4 Cols</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Options</label>
+            <select id="cfgOptions" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white disabled:bg-slate-100">
+              <option value="4">4 (a-d)</option>
+              <option value="5">5 (a-e)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Correct (+)</label>
+            <input id="cfgMarksCorrect" type="number" step="0.25" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md mono" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Active Set</label>
+            <select id="cfgActiveSet" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-md bg-white">
+              <option value="A">Set A</option>
+              <option value="B">Set B</option>
+              <option value="C">Set C</option>
+              <option value="D">Set D</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-4">
+          <div class="w-64">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Fill Sensitivity Threshold: <span id="threshValLabel" class="mono font-bold">48%</span></label>
+            <input id="cfgThreshold" type="range" min="25" max="70" class="w-full" />
+          </div>
+          <p class="text-[11px] text-slate-500">Calibrated at 48% so printed (a)(b)(c)(d) letters inside blank circles never trigger false marks.</p>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Answer Key Editor</h2>
+            <p class="text-xs text-slate-500">Click bubbles below or paste an answer string (e.g., abcdabcd...)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="inputKeyString" type="text" placeholder="Paste key: abcdabcd..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-md w-48 sm:w-64 mono uppercase" />
+            <button type="button" id="btnApplyKeyString" class="px-3 py-1.5 rounded-md bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold">Apply String</button>
+          </div>
+        </div>
+        <div id="answerKeyGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRINTABLE OMR GENERATOR -->
+    <section id="panel-generator" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="no-print lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4 h-fit">
+        <h2 class="text-base font-bold text-slate-900">Printable OMR Sheet</h2>
+        <p class="text-xs text-slate-600">Matches your exact 50-question 4-column layout (1–13, 14–26, 27–39, 40–50).</p>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Coaching / Institute Name</label>
+          <input id="cfgCoachingName" type="text" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Exam Title</label>
+          <input id="cfgExamTitle" type="text" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md" />
+        </div>
+        <div class="flex flex-col gap-2 pt-2">
+          <button type="button" id="btnDownloadOMR" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-semibold">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Download High-Res PNG</span>
+          </button>
+          <button type="button" id="btnPrintOMR" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+      <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-4 flex justify-center">
+        <canvas id="generatorPreviewCanvas" class="max-w-full h-auto border border-slate-200 shadow-sm"></canvas>
+      </div>
+    </section>
+
+    <!-- TAB 4: BATCH RESULTS -->
+    <section id="panel-results" class="hidden space-y-4">
+      <div id="batchStatsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-900">Checked Student Results</h2>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnExportCSV" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>Export Excel CSV</span>
+            </button>
+            <button type="button" id="btnClearResults" class="px-3 py-1.5 rounded-md border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold">Clear All</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase">
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Student Name</th>
+                <th class="py-2.5 px-3">Roll No.</th>
+                <th class="py-2.5 px-3">Set</th>
+                <th class="py-2.5 px-3">Correct</th>
+                <th class="py-2.5 px-3">Wrong</th>
+                <th class="py-2.5 px-3">Blank</th>
+                <th class="py-2.5 px-3">Score</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="batchResultsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="toast-container no-print"></div>
+  <script src="app.js"></script>
+</body>
+</html>
